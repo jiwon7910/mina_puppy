@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/DiaryEditor.tsx","./src/components/EntryCard.tsx","./src/components/Hero.tsx","./src/components/Icons.tsx","./src/components/Modal.tsx","./src/components/Toolbar.tsx","./src/lib/date.ts","./src/lib/id.ts","./src/lib/image.ts","./src/lib/storage.ts"],"version":"5.9.3"}
