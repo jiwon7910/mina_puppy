@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: theme(fontFamily.cute);
+  background:
+    radial-gradient(1200px 500px at 50% -10%, rgba(59, 130, 246, 0.30), transparent 60%),
+    radial-gradient(1000px 400px at 10% 20%, rgba(147, 197, 253, 0.35), transparent 55%),
+    radial-gradient(1000px 400px at 90% 20%, rgba(96, 165, 250, 0.25), transparent 55%),
+    linear-gradient(180deg, #eff6ff 0%, #f8fbff 50%, #ffffff 100%);
+  color: #0b1220;
+}
+
+/* subtle paw-ish dots background */
+.mina-dots {
+  background-image:
+    radial-gradient(rgba(37, 99, 235, 0.08) 1.3px, transparent 1.3px);
+  background-size: 18px 18px;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(191, 219, 254, 0.75);
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2 text-sm font-semibold transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.btn-primary {
+  @apply btn bg-mina-600 text-white shadow-soft hover:bg-mina-700;
+}
+
+.btn-ghost {
+  @apply btn bg-white/60 text-mina-800 hover:bg-white;
+}
+
+.pill {
+  @apply inline-flex items-center rounded-full bg-mina-50 px-3 py-1 text-xs font-semibold text-mina-800 ring-1 ring-mina-100;
+}
+
