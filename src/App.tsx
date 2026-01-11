@@ -131,7 +131,7 @@ export default function App() {
                 return;
               }
               setDb(next);
-              alert("가져오기 완료! 🎉");
+              alert("가져오기 완료!");
             } catch {
               alert("가져오기 실패: JSON 파일을 읽지 못했어요.");
             }

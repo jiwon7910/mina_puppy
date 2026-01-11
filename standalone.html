@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2563eb" />
+    <title>미나 다이어리 (standalone)</title>
+    <style>
+      :root {
+        --mina-50: #eff6ff;
+        --mina-100: #dbeafe;
+        --mina-200: #bfdbfe;
+        --mina-600: #2563eb;
+        --mina-700: #1d4ed8;
+        --text: #0b1220;
+        --muted: #475569;
+        --card: rgba(255, 255, 255, 0.75);
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: ui-rounded, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(1200px 500px at 50% -10%, rgba(59, 130, 246, 0.30), transparent 60%),
+          radial-gradient(1000px 400px at 10% 20%, rgba(147, 197, 253, 0.35), transparent 55%),
+          radial-gradient(1000px 400px at 90% 20%, rgba(96, 165, 250, 0.25), transparent 55%),
+          linear-gradient(180deg, #eff6ff 0%, #f8fbff 50%, #ffffff 100%);
+      }
+      .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+      .glass {
+        background: var(--card);
+        border: 1px solid rgba(191, 219, 254, 0.85);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 12px 32px rgba(37, 99, 235, 0.18);
+      }
+      .hero {
+        border-radius: 22px;
+        overflow: hidden;
+      }
+      .heroGrid { display: grid; gap: 14px; padding: 16px; }
+      @media (min-width: 840px) {
+        .heroGrid { grid-template-columns: 1.15fr 0.85fr; gap: 18px; padding: 18px; }
+      }
+      .titleRow { display:flex; align-items:center; gap:10px; color: var(--mina-700); }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        background: rgba(239, 246, 255, 0.9);
+        border: 1px solid rgba(219, 234, 254, 0.9);
+        color: var(--mina-700);
+      }
+      .h1 { margin: 10px 0 0; font-size: 28px; font-weight: 900; letter-spacing: -0.02em; }
+      .p { margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
+      .btnRow { display:flex; flex-wrap:wrap; gap:10px; margin-top: 14px; }
+      .btn {
+        border: 0;
+        cursor: pointer;
+        border-radius: 16px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 900;
+        transition: transform 0.05s ease;
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+      }
+      .btn:active { transform: scale(0.99); }
+      .btnPrimary { background: var(--mina-600); color:#fff; }
+      .btnGhost { background: rgba(255,255,255,0.7); color: var(--mina-700); border: 1px solid rgba(191,219,254,0.9); }
+      .imgBox { border-radius: 22px; overflow:hidden; border: 1px solid rgba(191,219,254,0.9); background: linear-gradient(180deg, var(--mina-100), #fff); }
+      .imgBox img { width:100%; height: 280px; object-fit: cover; display:block; }
+      @media (min-width: 840px) { .imgBox img { height: 100%; min-height: 280px; } }
+      .imgEmpty { height: 280px; display:flex; align-items:center; justify-content:center; padding: 14px; text-align:center; color: var(--muted); font-weight: 800; }
+
+      .section { margin-top: 14px; border-radius: 22px; padding: 14px; }
+      .toolbar { display:grid; gap: 10px; }
+      @media (min-width: 840px) { .toolbar { grid-template-columns: 1fr 200px 200px; align-items:end; } }
+      label { display:grid; gap: 6px; }
+      .lbl { font-size: 12px; font-weight: 900; color: #1e293b; }
+      input[type="text"], input[type="date"], select, textarea {
+        width:100%;
+        border-radius: 16px;
+        border: 1px solid rgba(191,219,254,0.95);
+        padding: 10px 12px;
+        outline: none;
+        background: rgba(255,255,255,0.72);
+        font-size: 13px;
+      }
+      textarea { resize: none; }
+      .cards { display:grid; gap: 12px; margin-top: 14px; }
+      .card { border-radius: 22px; overflow:hidden; }
+      .cardGrid { display:grid; }
+      @media (min-width: 760px) { .cardGrid.cover { grid-template-columns: 220px 1fr; } }
+      .coverImg { width:100%; height: 220px; object-fit: cover; display:block; }
+      @media (min-width: 760px) { .coverImg { height: 100%; } }
+      .cardBody { padding: 14px; }
+      .meta { display:flex; flex-wrap:wrap; justify-content:space-between; gap: 10px; }
+      .date { font-size: 12px; font-weight: 900; color: var(--mina-700); }
+      .ctitle { font-size: 16px; font-weight: 1000; margin-top: 4px; white-space: nowrap; overflow:hidden; text-overflow: ellipsis; }
+      .badges { margin-top: 8px; display:flex; flex-wrap:wrap; gap: 8px; }
+      .content { margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.7; white-space: pre-wrap; }
+      .actions { display:flex; gap: 8px; }
+      .footer { text-align:center; font-size: 12px; color: #64748b; margin: 18px 0 10px; }
+
+      .modalBg { position: fixed; inset:0; background: rgba(15,23,42,0.45); display:none; align-items:center; justify-content:center; padding: 14px; }
+      .modal { width: min(920px, 100%); border-radius: 22px; overflow:hidden; }
+      .modalHead { padding: 14px; display:flex; align-items:center; justify-content:space-between; border-bottom: 1px solid rgba(219,234,254,0.95); }
+      .modalTitle { font-weight: 1000; }
+      .modalBody { padding: 14px; max-height: 78vh; overflow:auto; }
+      .grid2 { display:grid; gap: 10px; }
+      @media (min-width: 720px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+      .photoGrid { display:grid; gap: 10px; }
+      @media (min-width: 720px) { .photoGrid { grid-template-columns: 1fr 1fr 1fr; } }
+      .ph { position:relative; border-radius: 22px; overflow:hidden; border: 1px solid rgba(191,219,254,0.95); }
+      .ph img { width:100%; height: 160px; object-fit: cover; display:block; }
+      .ph button { position:absolute; right: 10px; top: 10px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero glass">
+        <div class="heroGrid">
+          <div>
+            <div class="titleRow">
+              <span style="font-weight:1000;">미나 다이어리</span>
+              <span class="pill">귀여운 파란 컨셉</span>
+              <span class="pill">서버 없이 저장</span>
+            </div>
+            <div class="h1">미나의 사진과 일상을<br />매일매일 모아두는 곳</div>
+            <div class="p">
+              이 버전은 <b>standalone</b>이라서 서버를 켤 필요가 없어요. 데이터는 이 브라우저(기기)에 저장됩니다.
+              백업은 “내보내기/가져오기”로 할 수 있어요.
+            </div>
+            <div class="btnRow">
+              <button class="btn btnPrimary" id="btnHero">대표사진 바꾸기</button>
+              <button class="btn btnGhost" id="btnHeroReset">대표사진 초기화</button>
+              <input id="heroFile" type="file" accept="image/*" hidden />
+            </div>
+          </div>
+          <div class="imgBox">
+            <img id="heroImg" alt="미나 대표사진" style="display:none;" />
+            <div id="heroEmpty" class="imgEmpty">
+              대표사진을 올려주세요<br />
+              (예: 미나의 베스트 샷, 산책 사진 등)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section glass">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btnPrimary" id="btnNew">+ 오늘 일기 쓰기</button>
+            <span class="pill" id="pillTotal">전체 0</span>
+            <span class="pill" id="pillFav">즐겨찾기 0</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btnGhost" id="btnExport">내보내기</button>
+            <label class="btn btnGhost" style="cursor:pointer;">
+              가져오기
+              <input id="importFile" type="file" accept="application/json" hidden />
+            </label>
+            <button class="btn btnGhost" id="btnReset">초기화</button>
+          </div>
+        </div>
+
+        <div class="toolbar" style="margin-top: 12px;">
+          <label>
+            <div class="lbl">검색</div>
+            <input id="q" type="text" placeholder="제목/내용/태그/날짜 검색" />
+          </label>
+          <label>
+            <div class="lbl">기분 필터</div>
+            <select id="moodFilter">
+              <option value="전체">전체</option>
+              <option value="행복">행복</option>
+              <option value="평온">평온</option>
+              <option value="신남">신남</option>
+              <option value="졸림">졸림</option>
+              <option value="아쉬움">아쉬움</option>
+            </select>
+          </label>
+          <label>
+            <div class="lbl">즐겨찾기</div>
+            <button class="btn btnGhost" id="btnOnlyFav" aria-pressed="false" style="justify-content:space-between;">
+              <span id="onlyFavTxt">OFF</span>
+              <span style="color:var(--mina-700); font-weight:1000;">전체 보기</span>
+            </button>
+          </label>
+        </div>
+      </section>
+
+      <section style="margin-top: 14px;">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+          <div style="font-weight:1000;">일기장</div>
+          <div style="font-size:12px; color:#64748b; font-weight:800;">팁: 사진은 자동으로 용량을 줄여 저장돼요.</div>
+        </div>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <div class="footer">미나 다이어리 (standalone) · 데이터는 이 기기에 저장됩니다 (IndexedDB)</div>
+    </div>
+
+    <div class="modalBg" id="modalBg" role="dialog" aria-modal="true">
+      <div class="modal glass">
+        <div class="modalHead">
+          <div class="modalTitle" id="modalTitle">오늘의 미나 일기</div>
+          <button class="btn btnGhost" id="btnClose">닫기</button>
+        </div>
+        <div class="modalBody">
+          <div class="grid2">
+            <label>
+              <div class="lbl">날짜</div>
+              <input id="fDate" type="date" />
+            </label>
+            <label>
+              <div class="lbl">오늘 기분</div>
+              <select id="fMood">
+                <option value="행복">행복</option>
+                <option value="평온">평온</option>
+                <option value="신남">신남</option>
+                <option value="졸림">졸림</option>
+                <option value="아쉬움">아쉬움</option>
+              </select>
+            </label>
+          </div>
+          <label style="margin-top: 10px;">
+            <div class="lbl">제목</div>
+            <input id="fTitle" type="text" placeholder="예: 미나랑 공원 산책!" />
+          </label>
+          <label style="margin-top: 10px;">
+            <div class="lbl">태그 (쉼표로 구분)</div>
+            <input id="fTags" type="text" placeholder="#산책, #간식, #미용" />
+          </label>
+          <label style="margin-top: 10px;">
+            <div class="lbl">오늘의 일과</div>
+            <textarea id="fContent" rows="6" placeholder="예: 아침에 간식 먹고, 오후에 산책하고..."></textarea>
+          </label>
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center; margin-top: 10px;">
+            <div class="lbl">사진</div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btnPrimary" id="btnAddPhotos">사진 올리기</button>
+              <button class="btn btnGhost" id="btnFav">☆ 즐겨찾기</button>
+              <input id="photoFiles" type="file" accept="image/*" multiple hidden />
+            </div>
+          </div>
+          <div id="photoEmpty" style="margin-top: 10px; padding: 12px; border-radius: 16px; border: 1px dashed rgba(191,219,254,0.95); background: rgba(255,255,255,0.6); color:#64748b; font-weight:800; font-size:12px; text-align:center;">
+            사진을 추가하면 아래에 미리보기가 보여요.
+          </div>
+          <div id="photoGrid" class="photoGrid" style="margin-top: 10px;"></div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top: 14px; flex-wrap:wrap;">
+            <button class="btn btnGhost" id="btnCancel">취소</button>
+            <button class="btn btnPrimary" id="btnSave">저장</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Minimal IndexedDB KV store
+      const DB_NAME = "mina-diary-standalone";
+      const STORE = "kv";
+      const KEY = "db:v1";
+
+      function openDb() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      async function kvGet(key) {
+        const db = await openDb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, "readonly");
+          const st = tx.objectStore(STORE);
+          const req = st.get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      async function kvSet(key, value) {
+        const db = await openDb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, "readwrite");
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.objectStore(STORE).put(value, key);
+        });
+      }
+      async function kvDel(key) {
+        const db = await openDb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, "readwrite");
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.objectStore(STORE).delete(key);
+        });
+      }
+
+      function uid(prefix) {
+        return prefix + "_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+      }
+      function todayISO() {
+        const d = new Date();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return d.getFullYear() + "-" + mm + "-" + dd;
+      }
+      function formatKoreanDate(iso) {
+        const [y, m, d] = iso.split("-").map((v) => Number(v));
+        if (!y || !m || !d) return iso;
+        return y + "년 " + m + "월 " + d + "일";
+      }
+      function parseTags(raw) {
+        const tags = raw
+          .split(/[,\n]/g)
+          .map((t) => t.trim())
+          .filter(Boolean)
+          .map((t) => (t.startsWith("#") ? t.slice(1) : t))
+          .filter(Boolean);
+        return Array.from(new Set(tags)).slice(0, 12);
+      }
+      function includesQuery(entry, q) {
+        const norm = (q || "").trim().toLowerCase();
+        if (!norm) return true;
+        const hay = [entry.title || "", entry.content || "", entry.mood || "", (entry.tags || []).join(" "), entry.dateISO || ""]
+          .join(" ")
+          .toLowerCase();
+        return hay.includes(norm);
+      }
+      function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+      function fileToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("파일을 읽지 못했어요."));
+          reader.onload = () => resolve(String(reader.result));
+          reader.readAsDataURL(file);
+        });
+      }
+      function loadImage(dataUrl) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error("이미지를 불러오지 못했어요."));
+          img.src = dataUrl;
+        });
+      }
+      async function compressImageFile(file, opts) {
+        const maxSide = (opts && opts.maxSide) || 1600;
+        const quality = clamp(((opts && opts.quality) || 0.86), 0.5, 0.95);
+        const preferType = (opts && opts.preferType) || "image/webp";
+        const original = await fileToDataUrl(file);
+        const img = await loadImage(original);
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, w, h);
+        const out = canvas.toDataURL(preferType, quality);
+        const ext = preferType === "image/webp" ? "webp" : "jpg";
+        const base = file.name.replace(/\.[^/.]+$/, "");
+        return { dataUrl: out, filename: base + "." + ext };
+      }
+
+      const state = {
+        db: { version: 1, heroImageDataUrl: undefined, entries: [] },
+        q: "",
+        mood: "전체",
+        onlyFav: false,
+        editor: { open: false, entry: null, favorite: false, photos: [] }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const heroImg = $("heroImg");
+      const heroEmpty = $("heroEmpty");
+      const cards = $("cards");
+      const pillTotal = $("pillTotal");
+      const pillFav = $("pillFav");
+
+      function openModal(title) {
+        $("modalTitle").textContent = title;
+        $("modalBg").style.display = "flex";
+      }
+      function closeModal() {
+        $("modalBg").style.display = "none";
+      }
+      function renderHero() {
+        const url = state.db.heroImageDataUrl;
+        if (url) {
+          heroImg.src = url;
+          heroImg.style.display = "block";
+          heroEmpty.style.display = "none";
+        } else {
+          heroImg.style.display = "none";
+          heroEmpty.style.display = "flex";
+        }
+      }
+      function renderCounts() {
+        pillTotal.textContent = "전체 " + state.db.entries.length;
+        pillFav.textContent = "즐겨찾기 " + state.db.entries.filter(e => e.favorite).length;
+      }
+      function sortedEntries() {
+        const items = [...state.db.entries];
+        items.sort((a, b) => {
+          if (a.dateISO !== b.dateISO) return a.dateISO < b.dateISO ? 1 : -1;
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
+        return items;
+      }
+      function filteredEntries() {
+        return sortedEntries().filter((e) => {
+          if (state.onlyFav && !e.favorite) return false;
+          if (state.mood !== "전체" && e.mood !== state.mood) return false;
+          if (!includesQuery(e, state.q)) return false;
+          return true;
+        });
+      }
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[c]));
+      }
+      function renderCards() {
+        const items = filteredEntries();
+        cards.innerHTML = "";
+        if (items.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "glass";
+          empty.style.borderRadius = "22px";
+          empty.style.padding = "16px";
+          empty.style.textAlign = "center";
+          empty.innerHTML = "<div style='font-weight:1000;'>아직 기록이 없어요</div><div style='margin-top:6px; font-size:12px; color:#64748b; font-weight:800;'>“오늘 일기 쓰기”로 미나의 하루를 저장해보세요.</div>";
+          cards.appendChild(empty);
+          return;
+        }
+
+        for (const e of items) {
+          const cover = e.photos && e.photos[0] ? e.photos[0].dataUrl : null;
+          const card = document.createElement("article");
+          card.className = "card glass";
+          const grid = document.createElement("div");
+          grid.className = "cardGrid" + (cover ? " cover" : "");
+
+          if (cover) {
+            const img = document.createElement("img");
+            img.className = "coverImg";
+            img.src = cover;
+            img.alt = e.title || "미나 사진";
+            grid.appendChild(img);
+          }
+
+          const body = document.createElement("div");
+          body.className = "cardBody";
+          const meta = document.createElement("div");
+          meta.className = "meta";
+
+          const left = document.createElement("div");
+          left.style.minWidth = "0";
+          left.innerHTML =
+            "<div class='date'>" + escapeHtml(formatKoreanDate(e.dateISO)) + "</div>" +
+            "<div class='ctitle'>" + escapeHtml(e.title || "제목 없는 일기") + "</div>";
+
+          const actions = document.createElement("div");
+          actions.className = "actions";
+          const btnFav = document.createElement("button");
+          btnFav.className = "btn btnGhost";
+          btnFav.textContent = e.favorite ? "⭐" : "☆";
+          btnFav.title = "즐겨찾기";
+          btnFav.onclick = () => {
+            e.favorite = !e.favorite;
+            e.updatedAt = Date.now();
+            persist();
+            renderAll();
+          };
+          const btnEdit = document.createElement("button");
+          btnEdit.className = "btn btnGhost";
+          btnEdit.textContent = "수정";
+          btnEdit.onclick = () => openEditor(e);
+          const btnDel = document.createElement("button");
+          btnDel.className = "btn btnGhost";
+          btnDel.textContent = "삭제";
+          btnDel.onclick = () => {
+            if (!confirm("이 일기를 삭제할까요?")) return;
+            state.db.entries = state.db.entries.filter(x => x.id !== e.id);
+            persist();
+            renderAll();
+          };
+          actions.appendChild(btnFav);
+          actions.appendChild(btnEdit);
+          actions.appendChild(btnDel);
+
+          meta.appendChild(left);
+          meta.appendChild(actions);
+          body.appendChild(meta);
+
+          const badges = document.createElement("div");
+          badges.className = "badges";
+          const b1 = document.createElement("span");
+          b1.className = "pill";
+          b1.textContent = "기분: " + e.mood;
+          badges.appendChild(b1);
+          if (e.photos && e.photos.length) {
+            const b2 = document.createElement("span");
+            b2.className = "pill";
+            b2.textContent = "사진 " + e.photos.length + "장";
+            badges.appendChild(b2);
+          }
+          body.appendChild(badges);
+
+          if (e.tags && e.tags.length) {
+            const tagRow = document.createElement("div");
+            tagRow.className = "badges";
+            for (const t of e.tags) {
+              const tag = document.createElement("span");
+              tag.className = "pill";
+              tag.textContent = "#" + t;
+              tagRow.appendChild(tag);
+            }
+            body.appendChild(tagRow);
+          }
+
+          const content = document.createElement("div");
+          content.className = "content";
+          content.textContent = e.content ? e.content : "내용이 비어 있어요. (사진만 올린 날일 수도!)";
+          body.appendChild(content);
+
+          grid.appendChild(body);
+          card.appendChild(grid);
+          cards.appendChild(card);
+        }
+      }
+
+      async function persist() {
+        await kvSet(KEY, state.db);
+      }
+
+      function renderAll() {
+        renderHero();
+        renderCounts();
+        renderCards();
+      }
+
+      function resetEditorUi() {
+        $("fDate").value = todayISO();
+        $("fMood").value = "행복";
+        $("fTitle").value = "";
+        $("fTags").value = "";
+        $("fContent").value = "";
+        state.editor.favorite = false;
+        state.editor.photos = [];
+        $("btnFav").textContent = "☆ 즐겨찾기";
+        renderEditorPhotos();
+      }
+
+      function renderEditorPhotos() {
+        const grid = $("photoGrid");
+        const empty = $("photoEmpty");
+        grid.innerHTML = "";
+        if (!state.editor.photos.length) {
+          empty.style.display = "block";
+          return;
+        }
+        empty.style.display = "none";
+        for (const p of state.editor.photos) {
+          const box = document.createElement("div");
+          box.className = "ph";
+          const img = document.createElement("img");
+          img.src = p.dataUrl;
+          img.alt = p.filename;
+          const del = document.createElement("button");
+          del.className = "btn btnGhost";
+          del.textContent = "삭제";
+          del.onclick = () => {
+            state.editor.photos = state.editor.photos.filter(x => x.id !== p.id);
+            renderEditorPhotos();
+          };
+          box.appendChild(img);
+          box.appendChild(del);
+          grid.appendChild(box);
+        }
+      }
+
+      function openEditor(entry) {
+        const isEdit = !!entry;
+        state.editor.entry = entry || null;
+        $("btnSave").textContent = isEdit ? "수정 저장" : "저장";
+        $("modalTitle").textContent = isEdit ? "일기 수정" : "오늘의 미나 일기";
+        $("fDate").value = (entry && entry.dateISO) ? entry.dateISO : todayISO();
+        $("fMood").value = (entry && entry.mood) ? entry.mood : "행복";
+        $("fTitle").value = (entry && entry.title) ? entry.title : "";
+        $("fTags").value = (entry && entry.tags) ? entry.tags.map(t => "#" + t).join(", ") : "";
+        $("fContent").value = (entry && entry.content) ? entry.content : "";
+        state.editor.favorite = (entry && entry.favorite) ? true : false;
+        state.editor.photos = (entry && entry.photos) ? [...entry.photos] : [];
+        $("btnFav").textContent = state.editor.favorite ? "⭐ 즐겨찾기" : "☆ 즐겨찾기";
+        renderEditorPhotos();
+        openModal(isEdit ? "일기 수정" : "오늘의 미나 일기");
+      }
+
+      // Wire up events
+      $("btnHero").onclick = () => $("heroFile").click();
+      $("btnHeroReset").onclick = async () => {
+        state.db.heroImageDataUrl = undefined;
+        await persist();
+        renderHero();
+      };
+      $("heroFile").onchange = async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          const out = await compressImageFile(file, { maxSide: 1800, quality: 0.88, preferType: "image/webp" });
+          state.db.heroImageDataUrl = out.dataUrl;
+          await persist();
+          renderHero();
+        } catch {
+          alert("대표사진을 처리하지 못했어요.");
+        }
+      };
+
+      $("btnNew").onclick = () => openEditor(null);
+      $("btnClose").onclick = closeModal;
+      $("btnCancel").onclick = closeModal;
+      $("modalBg").onclick = (e) => { if (e.target === $("modalBg")) closeModal(); };
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+      $("btnFav").onclick = () => {
+        state.editor.favorite = !state.editor.favorite;
+        $("btnFav").textContent = state.editor.favorite ? "⭐ 즐겨찾기" : "☆ 즐겨찾기";
+      };
+      $("btnAddPhotos").onclick = () => $("photoFiles").click();
+      $("photoFiles").onchange = async (e) => {
+        const files = e.target.files;
+        e.target.value = "";
+        if (!files || !files.length) return;
+        try {
+          for (const f of Array.from(files)) {
+            const out = await compressImageFile(f, { maxSide: 1600, quality: 0.86, preferType: "image/webp" });
+            state.editor.photos.unshift({ id: uid("photo"), filename: out.filename, dataUrl: out.dataUrl, createdAt: Date.now() });
+          }
+          state.editor.photos = state.editor.photos.slice(0, 30);
+          renderEditorPhotos();
+        } catch {
+          alert("사진을 처리하지 못했어요.");
+        }
+      };
+
+      $("btnSave").onclick = async () => {
+        const title = $("fTitle").value.trim();
+        const content = $("fContent").value.trim();
+        const photos = state.editor.photos || [];
+        if (!title && !content && !photos.length) {
+          alert("제목/내용/사진 중 하나는 있어야 저장할 수 있어요.");
+          return;
+        }
+        const now = Date.now();
+        const entry = state.editor.entry || { id: uid("entry"), createdAt: now };
+        entry.dateISO = $("fDate").value || todayISO();
+        entry.mood = $("fMood").value || "행복";
+        entry.title = title;
+        entry.content = content;
+        entry.tags = parseTags($("fTags").value || "");
+        entry.photos = photos;
+        entry.favorite = !!state.editor.favorite;
+        entry.updatedAt = now;
+
+        const exists = state.db.entries.some(x => x.id === entry.id);
+        state.db.entries = exists ? state.db.entries.map(x => x.id === entry.id ? entry : x) : [entry, ...state.db.entries];
+        await persist();
+        closeModal();
+        renderAll();
+      };
+
+      $("q").oninput = (e) => { state.q = e.target.value; renderCards(); };
+      $("moodFilter").onchange = (e) => { state.mood = e.target.value; renderCards(); };
+      $("btnOnlyFav").onclick = () => {
+        state.onlyFav = !state.onlyFav;
+        $("btnOnlyFav").setAttribute("aria-pressed", String(state.onlyFav));
+        $("onlyFavTxt").textContent = state.onlyFav ? "ON" : "OFF";
+        $("btnOnlyFav").querySelectorAll("span")[1].textContent = state.onlyFav ? "즐겨찾기만" : "전체 보기";
+        renderCards();
+      };
+
+      $("btnExport").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.db, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "mina-diary_backup_" + new Date().toISOString().slice(0, 10) + ".json";
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+      $("importFile").onchange = async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          const raw = JSON.parse(await file.text());
+          if (!raw || raw.version !== 1 || !Array.isArray(raw.entries)) {
+            alert("가져오기 실패: 파일 형식이 달라요.");
+            return;
+          }
+          state.db = { version: 1, heroImageDataUrl: raw.heroImageDataUrl || undefined, entries: raw.entries || [] };
+          await persist();
+          renderAll();
+          alert("가져오기 완료!");
+        } catch {
+          alert("가져오기 실패: JSON 파일을 읽지 못했어요.");
+        }
+      };
+      $("btnReset").onclick = async () => {
+        if (!confirm("정말 초기화할까요?\n이 브라우저에 저장된 대표사진/일기가 모두 삭제돼요.")) return;
+        await kvDel(KEY);
+        state.db = { version: 1, heroImageDataUrl: undefined, entries: [] };
+        renderAll();
+      };
+
+      // Boot
+      (async function init() {
+        const saved = await kvGet(KEY);
+        if (saved && saved.version === 1 && Array.isArray(saved.entries)) state.db = saved;
+        $("fDate").value = todayISO();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>
+
